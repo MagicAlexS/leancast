@@ -1,3 +1,4 @@
+// Modified by MagicAlexS to package the upstream license and set the fork release version.
 import java.util.Base64
 
 plugins {
@@ -11,6 +12,15 @@ val ciVersionName: String? = System.getenv("VERSION_NAME")
 val ciVersionCode: Int? = System.getenv("VERSION_CODE")?.toIntOrNull()
 val keystoreB64: String? = System.getenv("KEYSTORE_BASE64")
 
+val licenseAssets = layout.buildDirectory.dir("generated/license-assets")
+val copyUpstreamLicense by tasks.registering(Copy::class) {
+    from(rootProject.file("LICENSE"))
+    into(licenseAssets)
+}
+tasks.named("preBuild") {
+    dependsOn(copyUpstreamLicense)
+}
+
 android {
     namespace = "io.leancast.app"
     compileSdk = 34
@@ -19,9 +29,11 @@ android {
         applicationId = "app.solocraft.leancast"
         minSdk = 21
         targetSdk = 28
-        versionCode = ciVersionCode ?: 19
-        versionName = ciVersionName ?: "0.3.7"
+        versionCode = ciVersionCode ?: 20
+        versionName = ciVersionName ?: "0.3.8"
     }
+
+    sourceSets.getByName("main").assets.srcDir(licenseAssets)
 
     signingConfigs {
         if (!keystoreB64.isNullOrEmpty()) {

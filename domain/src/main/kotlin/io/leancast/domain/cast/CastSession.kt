@@ -1,3 +1,4 @@
+// Modified by MagicAlexS to replay a cast when playback ends naturally.
 package io.leancast.domain.cast
 
 import io.leancast.domain.upnp.DidlParser
@@ -90,7 +91,7 @@ class CastSession(
     @Volatile var lastError: String? = null
         private set
 
-    /** Monotonically incremented on every [setUri] so stale async player callbacks are ignored. */
+    /** Invalidated when the URI changes or playback starts from the beginning. */
     private var generation: Long = 0L
 
     /** Live-only: wall-clock time spent playing, with paused intervals excluded. */
@@ -165,15 +166,7 @@ class CastSession(
                     state
                 }
                 TransportState.PLAYING, TransportState.TRANSITIONING -> null
-                else -> {
-                    val uri = currentUri ?: return
-                    lastError = null
-                    port.prepareAndPlay(uri)
-                    resetElapsedLocked()
-                    markElapsedRunningLocked()
-                    state = TransportState.TRANSITIONING
-                    state
-                }
+                else -> startFromBeginningLocked()
             }
         }
         next?.let(::notifyListeners)
@@ -206,18 +199,21 @@ class CastSession(
                 }
                 TransportState.TRANSITIONING -> null // already starting
                 TransportState.PLAYING -> null
-                else -> {
-                    val uri = currentUri ?: return
-                    lastError = null
-                    port.prepareAndPlay(uri)
-                    resetElapsedLocked()
-                    markElapsedRunningLocked()
-                    state = TransportState.TRANSITIONING
-                    state
-                }
+                else -> startFromBeginningLocked()
             }
         }
         next?.let(::notifyListeners)
+    }
+
+    private fun startFromBeginningLocked(): TransportState? {
+        val uri = currentUri ?: return null
+        generation++
+        lastError = null
+        port.prepareAndPlay(uri)
+        resetElapsedLocked()
+        markElapsedRunningLocked()
+        state = TransportState.TRANSITIONING
+        return state
     }
 
     fun stop() {
@@ -308,18 +304,20 @@ class CastSession(
         next?.let(::notifyListeners)
     }
 
-    /** Player callback: playback reached natural end of stream. */
+    /** Player callback: reopen the current cast URI when active playback ends naturally. */
     @JvmOverloads
     fun onPlayerEnded(expectedGeneration: Long? = null) {
         val next: TransportState? = synchronized(lock) {
             if (expectedGeneration != null && expectedGeneration != generation) return
-            if (state != TransportState.STOPPED && state != TransportState.NO_MEDIA_PRESENT) {
-                port.stop()
-                resetElapsedLocked()
-                state = TransportState.STOPPED
-                state
-            } else {
-                null
+            when (state) {
+                TransportState.PLAYING -> startFromBeginningLocked()
+                TransportState.STOPPED, TransportState.NO_MEDIA_PRESENT -> null
+                else -> {
+                    port.stop()
+                    resetElapsedLocked()
+                    state = TransportState.STOPPED
+                    state
+                }
             }
         }
         next?.let(::notifyListeners)

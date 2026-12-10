@@ -1,5 +1,7 @@
 # media-playback Specification
 
+Modified by MagicAlexS to specify how the receiver loops a cast.
+
 ## Purpose
 TBD - created by archiving change add-dlna-cast-receiver. Update Purpose after archive.
 ## Requirements
@@ -21,8 +23,12 @@ The playback layer SHALL expose the states `NO_MEDIA_PRESENT`, `TRANSITIONING`, 
 - **WHEN** the player reports a fatal error during `TRANSITIONING`
 - **THEN** transport state becomes `STOPPED`, the receiver keeps serving control actions, and a subsequent set-URI/play cycle succeeds
 
+#### Scenario: Natural end loops the current cast
+- **WHEN** the active cast reaches its natural end in `PLAYING`
+- **THEN** the receiver reopens the stored URI from the beginning and transitions through `TRANSITIONING` back to `PLAYING`, without requiring another sender command
+
 ### Requirement: Track position and duration
-While playing, the layer SHALL track a monotonic playback position; once the media reports its duration, both SHALL be readable in milliseconds. Seek commands move the position; stop resets it to zero.
+While playing, the layer SHALL track playback position within the current iteration; once the media reports its duration, both SHALL be readable in milliseconds. Seeks move the position, and a loop restart or stop resets it to zero.
 
 #### Scenario: Position advances during play
 - **WHEN** the state is `PLAYING` and 1,500 ms elapses with no seek

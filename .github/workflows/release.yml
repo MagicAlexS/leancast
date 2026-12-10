@@ -1,3 +1,4 @@
+# Modified by MagicAlexS to publish fork versions with the upstream license.
 name: Release
 
 on:
@@ -33,7 +34,8 @@ jobs:
       - name: Resolve version from tag
         run: |
           VERSION_NAME="${GITHUB_REF_NAME#v}"
-          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          # Continue above the upstream baseline (v0.3.7, code 19).
+          VERSION_CODE="$((19 + GITHUB_RUN_NUMBER))"
           if [[ "$VERSION_NAME" == *-* ]]; then
             IS_PRERELEASE="true"
           else
@@ -59,7 +61,7 @@ jobs:
           if [[ -n "$PREV_TAG" ]]; then
             CHANGELOG="$(git log "${PREV_TAG}..HEAD" --pretty=format:'- %s' --no-merges)"
           else
-            CHANGELOG="Release v${VERSION_NAME}"
+            CHANGELOG="$(git log -1 --pretty=format:'- %s')"
           fi
           export APK_FILE APK_SHA256 CHANGELOG
           python3 - <<'PY'
@@ -89,3 +91,4 @@ jobs:
           files: |
             LeanCast-*.apk
             latest.json
+            LICENSE

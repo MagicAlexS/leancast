@@ -1,3 +1,4 @@
+// Modified by MagicAlexS to test repeated playback and explicit stop.
 package io.leancast.domain.cast
 
 import io.leancast.domain.upnp.UpnpService
@@ -14,7 +15,8 @@ import org.junit.Test
 class CastSessionTest {
 
     private class FakePort : PlayerPort {
-        var preparedUri: String? = null
+        val preparedUris = mutableListOf<String>()
+        val preparedUri: String? get() = preparedUris.lastOrNull()
         var playing = false
         var paused = false
         var seekTargetMs: Long? = null
@@ -24,7 +26,9 @@ class CastSessionTest {
         var overrideBufferedMs = 0L
 
         override fun prepareAndPlay(uri: String) {
-            preparedUri = uri; playing = true; paused = false
+            preparedUris += uri
+            playing = true
+            paused = false
         }
         override fun play() { playing = true; paused = false }
         override fun pause() { paused = true }
@@ -186,8 +190,42 @@ class CastSessionTest {
         // Current generation callbacks apply normally.
         session.onPlayerPrepared(newGen)
         assertEquals(TransportState.PLAYING, session.state)
-        session.onPlayerEnded(newGen)
+        session.onPlayerError(newGen)
         assertEquals(TransportState.STOPPED, session.state)
+    }
+
+    @Test
+    fun `natural end reopens the same URI on every loop until stopped`() {
+        val uri = "http://x/v.mp4?token=abc"
+        session.setUri(uri, null)
+        session.play()
+        session.onPlayerPrepared()
+        assertTrue(session.setPlaybackSpeed(1.5f))
+        listener.states.clear()
+
+        repeat(2) {
+            val endedGeneration = session.mediaGeneration()
+            session.onPlayerEnded(endedGeneration)
+            assertEquals(TransportState.TRANSITIONING, session.state)
+            assertTrue(session.mediaGeneration() > endedGeneration)
+            session.onPlayerEnded(endedGeneration)
+            assertEquals(TransportState.TRANSITIONING, session.state)
+            session.onPlayerPrepared(session.mediaGeneration())
+            assertEquals(1.5f, session.playbackSpeed, 0f)
+        }
+
+        session.stop()
+        session.onPlayerEnded(session.mediaGeneration())
+        assertEquals(listOf(uri, uri, uri), port.preparedUris)
+        assertEquals(1, port.stopCount)
+        assertEquals(
+            listOf(
+                TransportState.TRANSITIONING, TransportState.PLAYING,
+                TransportState.TRANSITIONING, TransportState.PLAYING,
+                TransportState.STOPPED,
+            ),
+            listener.states,
+        )
     }
 
     @Test

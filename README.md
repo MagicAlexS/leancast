@@ -2,7 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
-**[Download APK](https://github.com/addozhang/leancast/releases/latest) · [Website](https://solocraft.app/leancast) · [Supported devices](#supported-devices) · [Report device compatibility](https://github.com/addozhang/leancast/issues/new?template=device-compatibility.yml)**
+This fork of [addozhang/LeanCast](https://github.com/addozhang/leancast) adds automatic looping and uses the fork's own releases for updates. LeanCast remains distributed under the [Apache-2.0 license](LICENSE).
+
+**[Download APK](https://github.com/MagicAlexS/leancast/releases/latest) · [Website](https://solocraft.app/leancast) · [Supported devices](#supported-devices) · [Report device compatibility](https://github.com/addozhang/leancast/issues/new?template=device-compatibility.yml)**
 
 <p align="center">
   <img src="docs/screenshots/main-en.png?v=4" width="49%" alt="LeanCast TV dashboard" />
@@ -27,6 +29,7 @@ Phone app --SSDP--> discovers  Phone app --SOAP SetAVTransportURI--> LeanCast
   (initial `LastChange` on subscribe, then a notification per state change).
 - **Hardware decoding** via Media3/ExoPlayer: HLS (`.m3u8`), progressive MP4,
   Matroska, HTTP-FLV (best effort), HTTP↔HTTPS redirects, cleartext LAN URLs.
+- **Automatic looping**: when media finishes, LeanCast reopens the current cast URL and plays it from the beginning.
 - **TV-native controls & OSD**: OK = pause/resume, ◀ ▶ = seek with an
   **escalating fast-forward ladder (10 s → 5 min while held)**, ▼ = cycle
   **playback speed (0.75x / 1.0x / 1.25x / 1.5x / 2.0x)**, ▲ = reveal OSD,
@@ -79,7 +82,7 @@ These are specific developer or community test reports, not guarantees for every
 
 ## Install & use
 
-1. Download the latest `LeanCast-<version>.apk` from [GitHub Releases](https://github.com/addozhang/leancast/releases/latest); building from source is optional.
+1. Download the latest `LeanCast-<version>.apk` from [GitHub Releases](https://github.com/MagicAlexS/leancast/releases/latest); building from source is optional.
 2. Allow installation from unknown sources on your TV / box, install the APK, and open LeanCast.
 3. Connect your phone and receiver to the same LAN. Tap `[TV]` inside a video app and select LeanCast.
 

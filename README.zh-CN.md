@@ -2,7 +2,9 @@
 
 [English](README.md) | 简体中文
 
-**[下载 APK](https://github.com/addozhang/leancast/releases/latest) · [官网](https://solocraft.app/leancast) · [支持的设备](#支持的设备) · [报告设备兼容性](https://github.com/addozhang/leancast/issues/new?template=device-compatibility.yml)**
+本 fork 源自 [addozhang/LeanCast](https://github.com/addozhang/leancast)，添加了自动循环播放，并使用 fork 自己的发布版本更新。项目继续采用 [Apache-2.0 许可证](LICENSE)。
+
+**[下载 APK](https://github.com/MagicAlexS/leancast/releases/latest) · [官网](https://solocraft.app/leancast) · [支持的设备](#支持的设备) · [报告设备兼容性](https://github.com/addozhang/leancast/issues/new?template=device-compatibility.yml)**
 
 <p align="center">
   <img src="docs/screenshots/main-zh.png?v=4" width="49%" alt="LeanCast 电视主界面" />
@@ -21,6 +23,7 @@
 
 - **标准 UPnP AV `MediaRenderer:1`** — SSDP 设备发现、AVTransport / RenderingControl / ConnectionManager SOAP 控制、完整的 GENA 事件（订阅后立即推送初始 `LastChange`，之后每次状态变化推送）。
 - **硬件解码**（Media3/ExoPlayer）：HLS（`.m3u8`）、渐进式 MP4、Matroska、HTTP-FLV（尽力支持）、HTTP↔HTTPS 重定向、局域网明文地址。
+- **自动循环播放**：媒体播完后，LeanCast 会重新打开当前投屏地址，从头播放。
 - **TV 原生操控与 OSD**：OK 键 暂停/继续，◀ ▶ 长按**阶梯加速快进（10 秒 → 5 分钟）**，▼ 下键 循环切换**倍速（0.75x / 1.0x / 1.25x / 1.5x / 2.0x）**，▲ 上键 唤醒进度条，返回键 退出；屏上 HUD 实时进度条、片名与快进/倍速反馈，支持中英文。
 - **轻量且保护隐私**：比电视自带桌面还省内存（见下表）；零埋点、默认除局域网外零主动外联（应用内联网检查更新**默认关闭**，开启后也绝不在后台轮询）；纯 Kotlin APK **无任何原生库**——一个安装包通吃 `armeabi-v7a`、`arm64-v8a`、`x86`、`x86_64`。
 - **零硬编码**：投屏名称默认 `LeanCast`，可随时改名；UUID 由设备标识派生，重启和重装都保持不变；界面语言可在简体中文与 English 间切换。
@@ -56,7 +59,7 @@ LeanCast 是**无原生库**的纯 Kotlin APK，`minSdk 21`（Android 5.0，2014
 
 ## 安装与使用
 
-1. 从 [GitHub Releases](https://github.com/addozhang/leancast/releases/latest) 下载最新的 `LeanCast-<版本号>.apk`，无需自行编译。
+1. 从 [GitHub Releases](https://github.com/MagicAlexS/leancast/releases/latest) 下载最新的 `LeanCast-<版本号>.apk`，无需自行编译。
 2. 在电视 / 盒子上允许安装未知来源应用，安装 APK 并打开 LeanCast。
 3. 确保手机和接收设备处于同一局域网，在视频 App 内点击 `[TV]`，选择 LeanCast。
 

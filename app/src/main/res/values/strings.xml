@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Modified by MagicAlexS to identify the fork's update and download source. -->
     <!-- Pure English copy -->
     <string name="app_name">LeanCast</string>
     <string name="app_tagline">Ad-Free DLNA / UPnP Receiver</string>
@@ -74,20 +75,20 @@
     <string name="setting_updates_checking">Checking for updates…</string>
     <string name="setting_updates_available">New version v%1$s available · Press OK to upgrade</string>
     <string name="update_modal_title">App Updates</string>
-    <string name="update_modal_sub">Current: v%1$s · Source: dl.solocraft.app</string>
+    <string name="update_modal_sub">Current: v%1$s · Source: MagicAlexS/leancast on GitHub</string>
     <string name="update_toggle_title">Allow Online Update Checks</string>
     <string name="update_toggle_desc">Off by default for zero outbound traffic; checks only when opened</string>
     <string name="update_status_disabled">Update checks are off. Enable the switch above to check for new versions.</string>
     <string name="update_status_idle">Ready to check for updates.</string>
-    <string name="update_status_checking">Checking dl.solocraft.app…</string>
+    <string name="update_status_checking">Checking GitHub Releases…</string>
     <string name="update_status_uptodate">You are already on the latest version (v%1$s).</string>
     <string name="update_status_available">Version v%1$s is available</string>
     <string name="update_status_downloading">Downloading v%1$s… %2$d%%</string>
     <string name="update_status_verifying">Verifying SHA-256 checksum…</string>
     <string name="update_status_permission">Allow "Install unknown apps" for LeanCast, then press Download &amp; Install again.</string>
-    <string name="update_status_no_installer">This TV firmware blocked the system installer. Download manually at solocraft.app/leancast</string>
-    <string name="update_status_integrity_error">Checksum verification failed. Please retry or download at solocraft.app/leancast</string>
-    <string name="update_status_error">Update check failed (%1$s). You can also download at solocraft.app/leancast</string>
+    <string name="update_status_no_installer">This TV firmware blocked the system installer. Download manually at github.com/MagicAlexS/leancast/releases</string>
+    <string name="update_status_integrity_error">Checksum verification failed. Retry or download at github.com/MagicAlexS/leancast/releases</string>
+    <string name="update_status_error">Update check failed (%1$s). Check github.com/MagicAlexS/leancast/releases for downloads.</string>
     <string name="btn_check_now">Check Now</string>
     <string name="btn_download_install">Download &amp; Install</string>
     <string name="btn_close">Close</string>

@@ -1,5 +1,7 @@
 # app-update Specification
 
+Modified by MagicAlexS to specify the fork's GitHub Releases as the update source.
+
 ## Purpose
 TBD - created by archiving change add-opt-in-app-update. Update Purpose after archive.
 ## Requirements
@@ -38,17 +40,13 @@ The release CI workflow SHALL generate and attach a `latest.json` asset alongsid
 
 #### Scenario: Invalid manifest payload rejected
 - **WHEN** an endpoint returns HTTP 200 with an HTML error page, malformed JSON, missing `assets["android-universal"]`, path-traversal APK name (e.g. `../evil.apk`), or non-64-hex `sha256`
-- **THEN** the response is rejected as invalid and the updater tries the next candidate URL
+- **THEN** the updater rejects the response and reports a localized update error
 
-### Requirement: First-party primary source with GitHub fallback
-For both `latest.json` and APK downloads, the updater SHALL construct an ordered list of candidate URLs: first the first-party distribution endpoint (`https://dl.solocraft.app/leancast/latest.json` and `https://dl.solocraft.app/leancast/v<version>/<file>`), followed by the direct GitHub Releases URL (`https://github.com/addozhang/leancast/releases/latest/download/latest.json` and `https://github.com/addozhang/leancast/releases/download/v<version>/<file>`), trying each in order until one returns HTTP `200..299` with a valid payload.
+### Requirement: Fork GitHub Releases as the update source
+The updater SHALL fetch the update manifest from `https://github.com/MagicAlexS/leancast/releases/latest/download/latest.json` and the APK from `https://github.com/MagicAlexS/leancast/releases/download/v<version>/<file>`.
 
-#### Scenario: First-party endpoint fails and GitHub fallback succeeds
-- **WHEN** `dl.solocraft.app` times out or returns HTTP 502 and the direct GitHub Releases URL returns HTTP 200 with a valid `latest.json`
-- **THEN** the check succeeds using the GitHub fallback without surfacing an error
-
-#### Scenario: All sources unreachable
-- **WHEN** both `dl.solocraft.app` and the direct GitHub URL fail
+#### Scenario: Release source unreachable
+- **WHEN** the fork's GitHub Releases URL cannot be reached
 - **THEN** the updater surfaces a localized network error in the update modal without crashing or affecting cast playback
 
 ### Requirement: Verified APK download and Android TV installer handoff
