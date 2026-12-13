@@ -29,6 +29,7 @@ import io.leancast.domain.cast.CastSession
 import io.leancast.domain.cast.OsdFormatter
 import io.leancast.domain.cast.PendingSeekTracker
 import io.leancast.domain.cast.SeekStepPolicy
+import io.leancast.domain.cast.PlayerLaunchPolicy
 import io.leancast.domain.cast.TransportState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -135,14 +136,17 @@ class PlayerActivity : AppCompatActivity() {
 
     /** Leaves the player only if no new cast materialised within the grace window. */
     private val finishIfStillIdle = Runnable {
-        when (CastBus.session?.state) {
-            null, TransportState.NO_MEDIA_PRESENT -> finish()
-            else -> Unit
-        }
+        if (PlayerLaunchPolicy.shouldDismissPlayer(CastBus.session?.state)) finish()
     }
 
-    private val sessionListener = CastSession.Listener { state ->
-        runOnUiThread { applyTransportState(state, fromLiveTransition = true) }
+    private val sessionListener = CastSession.Listener {
+        runOnUiThread {
+            // The sender can already be preparing the next item by the time
+            // the UI handles a queued Stop or URI-change callback.
+            if (!isFinishing && !isDestroyed && CastBus.playerVisible) {
+                applyTransportState(CastBus.session?.state, fromLiveTransition = true)
+            }
+        }
     }
 
     private val audioListener = CastSession.AudioListener { volume, muted ->
@@ -158,14 +162,13 @@ class PlayerActivity : AppCompatActivity() {
         val previous = lastRenderedState
         lastRenderedState = state
         when (state) {
-            // A sender switching source does SetAVTransportURI + Play back to
-            // back, so NO_MEDIA_PRESENT is transient. Finishing straight away
-            // tore this activity down while audio kept playing.
-            null, TransportState.STOPPED -> {
+            null -> {
                 cancelPendingSeek()
                 finish()
             }
-            TransportState.NO_MEDIA_PRESENT -> {
+            // Some senders issue Stop before SetAVTransportURI/Play. Keep
+            // the video surface attached across both transient idle states.
+            TransportState.STOPPED, TransportState.NO_MEDIA_PRESENT -> {
                 cancelPendingSeek()
                 scheduleIdleFinish()
             }
@@ -312,9 +315,8 @@ class PlayerActivity : AppCompatActivity() {
      * error). Re-attach whenever we notice the mismatch.
      */
     private fun attachPlayerIfMissing() {
-        if (playerView.player == null) {
-            playerView.player = CastBus.port?.currentPlayer
-        }
+        val activePlayer = CastBus.port?.currentPlayer
+        if (playerView.player !== activePlayer) playerView.player = activePlayer
     }
 
     /** Defers the teardown so an immediate re-cast can keep this activity alive. */
@@ -325,6 +327,7 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onStop() {
         CastBus.playerVisible = false
+        ui.removeCallbacks(finishIfStillIdle)
         flushPendingSeekNow()
         cancelOledPauseDim()
         ui.removeCallbacks(tickProgress)
@@ -406,6 +409,7 @@ class PlayerActivity : AppCompatActivity() {
             backArmUntilMs = 0L
             cancelPendingSeek()
             session.stop()
+            finish()
             return
         }
         backArmUntilMs = now + BACK_CONFIRM_MS

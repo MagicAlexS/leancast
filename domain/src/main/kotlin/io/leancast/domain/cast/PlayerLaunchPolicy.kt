@@ -6,6 +6,10 @@ package io.leancast.domain.cast
  */
 object PlayerLaunchPolicy {
 
+    /** Evaluate after the switch grace period, using the live state. */
+    fun shouldDismissPlayer(state: TransportState?): Boolean =
+        state == null || state == TransportState.STOPPED || state == TransportState.NO_MEDIA_PRESENT
+
     /**
      * Returns true when transitioning to [state] should bring the player
      * activity to the foreground.

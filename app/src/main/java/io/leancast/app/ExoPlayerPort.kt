@@ -271,6 +271,13 @@ class ExoPlayerPort(private val context: Context) : PlayerPort {
 
                     // Field diagnostics for "audio but no video" / "video but no audio" reports:
                     // tells apart codec-unsupported (no selected track) from surface/audio-sink issues.
+                    override fun onRenderedFirstFrame() {
+                        val gen = boundPlayerGeneration
+                        if (gen >= 0L && gen == latestRequestedGeneration) {
+                            Log.i(TAG, "first video frame gen=$gen")
+                        }
+                    }
+
                     override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                         val videoGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
                         val audioGroups = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }

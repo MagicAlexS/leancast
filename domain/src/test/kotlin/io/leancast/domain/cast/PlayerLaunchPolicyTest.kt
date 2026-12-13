@@ -11,6 +11,16 @@ import org.junit.Test
 class PlayerLaunchPolicyTest {
 
     @Test
+    fun `fullscreen exits only if still idle when switch grace expires`() {
+        assertTrue(PlayerLaunchPolicy.shouldDismissPlayer(TransportState.STOPPED))
+        assertTrue(PlayerLaunchPolicy.shouldDismissPlayer(TransportState.NO_MEDIA_PRESENT))
+        assertTrue(PlayerLaunchPolicy.shouldDismissPlayer(null))
+        assertFalse(PlayerLaunchPolicy.shouldDismissPlayer(TransportState.TRANSITIONING))
+        assertFalse(PlayerLaunchPolicy.shouldDismissPlayer(TransportState.PLAYING))
+        assertFalse(PlayerLaunchPolicy.shouldDismissPlayer(TransportState.PAUSED_PLAYBACK))
+    }
+
+    @Test
     fun `TRANSITIONING and PLAYING both surface the player activity`() {
         assertTrue(PlayerLaunchPolicy.shouldSurfacePlayer(TransportState.TRANSITIONING))
         assertTrue(PlayerLaunchPolicy.shouldSurfacePlayer(TransportState.PLAYING))
